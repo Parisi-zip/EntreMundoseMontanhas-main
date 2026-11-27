@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   /* ========================================================================
-     1. CONTROLE DO MENU LATERAL (BOTÃO QUADRADO FLUTUANTE)
+     1. CONTROLE DO MENU LATERAL & APARIÇÃO AUTOMÁTICA APÓS A TELA INICIAL
      ======================================================================== */
   const menuToggle = document.getElementById('menuToggle');
   const menuClose = document.getElementById('menuClose');
@@ -12,47 +12,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const isDesktop = () => window.innerWidth > 960;
 
   function openSidebar() {
+    if (!sidebarDrawer) return;
     document.body.classList.remove('sidebar-manually-closed');
     sidebarDrawer.classList.add('open');
 
-    // Só aplica overlay escuro se estiver no mobile ou ainda dentro da Hero
     if (!isDesktop() || !document.body.classList.contains('past-hero')) {
-      sidebarOverlay.classList.add('open');
+      if (sidebarOverlay) sidebarOverlay.classList.add('open');
       document.body.style.overflow = 'hidden';
     }
-    menuToggle.setAttribute('aria-expanded', 'true');
+
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'true');
   }
 
   function closeSidebar() {
+    if (!sidebarDrawer) return;
     sidebarDrawer.classList.remove('open');
-    sidebarOverlay.classList.remove('open');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('open');
     document.body.style.overflow = '';
-    menuToggle.setAttribute('aria-expanded', 'false');
+    if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
 
-    // Se o usuário fechou manualmente após sair da Hero, respeita a escolha
     if (document.body.classList.contains('past-hero')) {
       document.body.classList.add('sidebar-manually-closed');
     }
   }
 
-  // Detecta quando o usuário sai da tela inicial (Hero)
   function handleHeroScroll() {
-    if (!heroSection) return;
+    if (!heroSection || !sidebarDrawer) return;
     const triggerPoint = heroSection.offsetHeight * 0.72;
 
     if (window.scrollY > triggerPoint) {
-      if (!document.body.classList.contains('past-hero')) {
-        document.body.classList.add('past-hero');
-        if (isDesktop() && !document.body.classList.contains('sidebar-manually-closed')) {
-          sidebarDrawer.classList.add('open');
-          sidebarOverlay.classList.remove('open');
-          document.body.style.overflow = '';
-        }
+      document.body.classList.add('past-hero');
+      if (isDesktop() && !document.body.classList.contains('sidebar-manually-closed')) {
+        sidebarDrawer.classList.add('open');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('open');
+        document.body.style.overflow = '';
       }
     } else {
       document.body.classList.remove('past-hero', 'sidebar-manually-closed');
       sidebarDrawer.classList.remove('open');
-      sidebarOverlay.classList.remove('open');
+      if (sidebarOverlay) sidebarOverlay.classList.remove('open');
       document.body.style.overflow = '';
     }
   }
@@ -61,15 +59,18 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', handleHeroScroll, { passive: true });
   handleHeroScroll();
 
-  menuToggle.addEventListener('click', () => {
-    const isVisible =
-      sidebarDrawer.classList.contains('open') &&
-      !document.body.classList.contains('sidebar-manually-closed');
-    isVisible ? closeSidebar() : openSidebar();
-  });
+  if (menuToggle) {
+    menuToggle.addEventListener('click', () => {
+      const isVisible =
+        sidebarDrawer &&
+        sidebarDrawer.classList.contains('open') &&
+        !document.body.classList.contains('sidebar-manually-closed');
+      isVisible ? closeSidebar() : openSidebar();
+    });
+  }
 
-  menuClose.addEventListener('click', closeSidebar);
-  sidebarOverlay.addEventListener('click', closeSidebar);
+  if (menuClose) menuClose.addEventListener('click', closeSidebar);
+  if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
 
   navLinks.forEach((link) => {
     link.addEventListener('click', () => {
@@ -78,13 +79,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeSidebar();
-    }
-  });
-});
 
   /* ========================================================================
      2. SCROLLSPY (DESTAQUE AMARELO AUTOMÁTICO NO MENU LATERAL)
@@ -137,13 +131,12 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener(
     'scroll',
     () => {
-      if (window.innerWidth < 900) return;
-      const scrollY = window.scrollY;
+      if (!isDesktop()) return;
 
       parallaxItems.forEach((item) => {
         const speed = parseFloat(item.dataset.parallax);
         const rect = item.parentElement.getBoundingClientRect();
-        const offset = (rect.top + scrollY - scrollY) * speed;
+        const offset = rect.top * speed;
         item.style.transform = `translateY(${offset}px)`;
       });
     },
@@ -186,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function openTrailModal(key) {
     const data = trailData[key];
-    if (!data) return;
+    if (!data || !trailModal) return;
 
     document.getElementById('modalBadge').textContent = data.badge;
     document.getElementById('modalTitle').textContent = data.title;
@@ -200,6 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function closeTrailModal() {
+    if (!trailModal) return;
     trailModal.classList.remove('open');
     trailModal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
@@ -209,13 +203,22 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => openTrailModal(btn.dataset.trail));
   });
 
-  modalClose.addEventListener('click', closeTrailModal);
-  trailModal.addEventListener('click', (e) => {
-    if (e.target === trailModal) closeTrailModal();
+  if (modalClose) modalClose.addEventListener('click', closeTrailModal);
+  if (trailModal) {
+    trailModal.addEventListener('click', (e) => {
+      if (e.target === trailModal) closeTrailModal();
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeSidebar();
+      closeTrailModal();
+    }
   });
 
   /* ========================================================================
-     6. SETAS DO CARROSSEL DE TRILHAS (PARA QUANDO ADICIONAR MAIS CARDS)
+     6. SETAS DO CARROSSEL DE TRILHAS
      ======================================================================== */
   const trailsTrack = document.getElementById('trailsTrack');
   const trailsPrev = document.getElementById('trailsPrev');
