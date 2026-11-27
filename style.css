@@ -13,6 +13,8 @@
   --color-text-muted: #555555;
   --color-border: rgba(29, 53, 38, 0.1);
 
+  --sidebar-width: 240px;
+
   --font-display: 'Bungee', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
 
@@ -85,7 +87,7 @@ ul {
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-  transition: transform 0.3s var(--transition-smooth), background-color 0.3s ease;
+  transition: transform 0.3s var(--transition-smooth), background-color 0.3s ease, opacity 0.3s ease;
 }
 
 .floating-menu-btn:hover {
@@ -130,21 +132,47 @@ ul {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 260px;
+  width: var(--sidebar-width);
   background-color: var(--color-forest);
   color: var(--color-white);
   z-index: 1100;
-  padding: 28px 20px;
+  padding: 28px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   transform: translateX(-100%);
   transition: transform 0.45s var(--transition-smooth);
-  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.3);
+  box-shadow: 6px 0 28px rgba(0, 0, 0, 0.22);
 }
 
 .sidebar-drawer.open {
   transform: translateX(0);
+}
+
+/* Desktop: quando sai da Hero, a barra lateral surge automaticamente */
+@media (min-width: 961px) {
+  body.past-hero:not(.sidebar-manually-closed) .sidebar-drawer {
+    transform: translateX(0);
+  }
+
+  body.past-hero:not(.sidebar-manually-closed) .section,
+  body.past-hero:not(.sidebar-manually-closed) .site-footer {
+    margin-left: var(--sidebar-width);
+  }
+
+  body.past-hero:not(.sidebar-manually-closed) .floating-menu-btn {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  body.past-hero:not(.sidebar-manually-closed) .sidebar-overlay {
+    display: none;
+  }
+}
+
+.section,
+.site-footer {
+  transition: margin-left 0.45s var(--transition-smooth);
 }
 
 .sidebar-close-btn {
@@ -174,20 +202,22 @@ ul {
 }
 
 .brand-emblem {
-  width: 78px;
-  height: 78px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
   overflow: hidden;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .brand-emblem img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 50%;
 }
 
 .emblem-fallback {
@@ -255,87 +285,6 @@ ul {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.6);
-}
-
-/* ==========================================================================
-   BARRA LATERAL AUTOMÁTICA APÓS A HERO + BOTÃO QUADRADO
-   ========================================================================== */
-:root {
-  --sidebar-width: 240px;
-}
-
-.floating-menu-btn {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  z-index: 1000;
-  width: 48px;
-  height: 48px;
-  background-color: var(--color-moss);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-  transition: transform 0.3s var(--transition-smooth), background-color 0.3s ease, opacity 0.3s ease;
-}
-
-.floating-menu-btn:hover {
-  background-color: var(--color-forest);
-  transform: scale(1.05);
-}
-
-.sidebar-drawer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: var(--sidebar-width);
-  background-color: var(--color-forest);
-  color: var(--color-white);
-  z-index: 1100;
-  padding: 28px 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transform: translateX(-100%);
-  transition: transform 0.45s var(--transition-smooth);
-  box-shadow: 6px 0 28px rgba(0, 0, 0, 0.22);
-}
-
-.sidebar-drawer.open {
-  transform: translateX(0);
-}
-
-/* No Desktop: quando sai da Hero, a sidebar fixa e o conteúdo se ajusta */
-@media (min-width: 961px) {
-  body.past-hero:not(.sidebar-manually-closed) .sidebar-drawer {
-    transform: translateX(0);
-  }
-
-  body.past-hero:not(.sidebar-manually-closed) .section,
-  body.past-hero:not(.sidebar-manually-closed) .site-footer {
-    margin-left: var(--sidebar-width);
-  }
-
-  /* Esconde o botão quadrado quando a barra lateral já está visível automaticamente,
-     mas mostra de volta se o usuário clicar no "×" para recolher */
-  body.past-hero:not(.sidebar-manually-closed) .floating-menu-btn {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Não escurece a tela quando a barra aparece automaticamente no scroll */
-  body.past-hero:not(.sidebar-manually-closed) .sidebar-overlay {
-    display: none;
-  }
-}
-
-.section,
-.site-footer {
-  transition: margin-left 0.45s var(--transition-smooth);
 }
 
 /* ==========================================================================
@@ -422,6 +371,7 @@ ul {
   text-align: center;
   color: var(--color-white);
   overflow: hidden;
+  z-index: 10;
 }
 
 .hero-bg-wrapper {
@@ -464,11 +414,24 @@ ul {
   align-items: center;
 }
 
+/* LOGO CIRCULAR NA HERO */
 .hero-logo {
-  width: 120px;
-  height: 120px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  overflow: hidden;
   margin-bottom: 28px;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.4));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+}
+
+.hero-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .hero-fallback {
@@ -546,7 +509,6 @@ ul {
   border-radius: 3px;
 }
 
-/* Colagem de 3 Fotos Assimétricas */
 .about-collage {
   position: relative;
   height: 440px;
@@ -607,13 +569,12 @@ ul {
 
 .trails-track {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 360px));
+  grid-template-columns: repeat(auto-fit, minmax(290px, 345px));
   gap: 28px;
   width: 100%;
   padding: 16px 4px 24px;
 }
 
-/* Quando o mouse entra na área dos cards, reduz levemente os não focados */
 .trails-track:hover .trail-card {
   opacity: 0.84;
 }
@@ -633,7 +594,6 @@ ul {
     opacity 0.3s ease;
 }
 
-/* DESTAQUE AO PASSAR O MOUSE NO CARD DE TRILHA */
 .trails-track .trail-card:hover {
   opacity: 1;
   transform: translateY(-10px) scale(1.02);
@@ -812,7 +772,6 @@ ul {
     border-color 0.3s ease;
 }
 
-/* DESTAQUE AO PASSAR O MOUSE NO CARD DE DEPOIMENTO */
 .testimonial-card:hover {
   transform: translateY(-8px) scale(1.015);
   border-color: var(--color-gold);
@@ -838,6 +797,7 @@ ul {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 50%;
 }
 
 .testimonial-quote {
@@ -912,6 +872,7 @@ ul {
   width: 34px;
   height: 34px;
   border-radius: 50%;
+  object-fit: cover;
 }
 
 .footer-right {
@@ -1028,7 +989,7 @@ ul {
 /* ==========================================================================
    RESPONSIVIDADE
    ========================================================================== */
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .about-grid {
     grid-template-columns: 1fr;
     gap: 40px;
@@ -1066,19 +1027,4 @@ ul {
     flex-direction: column;
     text-align: center;
   }
-
-.hero-logo {
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  overflow: hidden;
-  margin-bottom: 28px;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.4));
-}
-
-.hero-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
 }
