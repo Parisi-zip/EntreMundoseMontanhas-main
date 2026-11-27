@@ -6,25 +6,66 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuClose = document.getElementById('menuClose');
   const sidebarDrawer = document.getElementById('sidebarDrawer');
   const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const heroSection = document.getElementById('inicio');
   const navLinks = document.querySelectorAll('.nav-link');
 
+  const isDesktop = () => window.innerWidth > 960;
+
   function openSidebar() {
+    document.body.classList.remove('sidebar-manually-closed');
     sidebarDrawer.classList.add('open');
-    sidebarOverlay.classList.add('open');
+
+    // Só aplica overlay escuro se estiver no mobile ou ainda dentro da Hero
+    if (!isDesktop() || !document.body.classList.contains('past-hero')) {
+      sidebarOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
     menuToggle.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
   }
 
   function closeSidebar() {
     sidebarDrawer.classList.remove('open');
     sidebarOverlay.classList.remove('open');
-    menuToggle.setAttribute('aria-expanded', 'false');
     document.body.style.overflow = '';
+    menuToggle.setAttribute('aria-expanded', 'false');
+
+    // Se o usuário fechou manualmente após sair da Hero, respeita a escolha
+    if (document.body.classList.contains('past-hero')) {
+      document.body.classList.add('sidebar-manually-closed');
+    }
   }
 
+  // Detecta quando o usuário sai da tela inicial (Hero)
+  function handleHeroScroll() {
+    if (!heroSection) return;
+    const triggerPoint = heroSection.offsetHeight * 0.72;
+
+    if (window.scrollY > triggerPoint) {
+      if (!document.body.classList.contains('past-hero')) {
+        document.body.classList.add('past-hero');
+        if (isDesktop() && !document.body.classList.contains('sidebar-manually-closed')) {
+          sidebarDrawer.classList.add('open');
+          sidebarOverlay.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+      }
+    } else {
+      document.body.classList.remove('past-hero', 'sidebar-manually-closed');
+      sidebarDrawer.classList.remove('open');
+      sidebarOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+  }
+
+  window.addEventListener('scroll', handleHeroScroll, { passive: true });
+  window.addEventListener('resize', handleHeroScroll, { passive: true });
+  handleHeroScroll();
+
   menuToggle.addEventListener('click', () => {
-    const isOpen = sidebarDrawer.classList.contains('open');
-    isOpen ? closeSidebar() : openSidebar();
+    const isVisible =
+      sidebarDrawer.classList.contains('open') &&
+      !document.body.classList.contains('sidebar-manually-closed');
+    isVisible ? closeSidebar() : openSidebar();
   });
 
   menuClose.addEventListener('click', closeSidebar);
@@ -32,16 +73,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   navLinks.forEach((link) => {
     link.addEventListener('click', () => {
-      closeSidebar();
+      if (!isDesktop()) {
+        closeSidebar();
+      }
     });
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeSidebar();
-      closeTrailModal();
     }
   });
+});
 
   /* ========================================================================
      2. SCROLLSPY (DESTAQUE AMARELO AUTOMÁTICO NO MENU LATERAL)
